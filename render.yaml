@@ -1,0 +1,46 @@
+# Render Blueprint Configuration
+# Documentation: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: prospects-app
+    env: node
+    region: oregon
+    plan: starter
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npx prisma migrate resolve --applied 20251204221218_init || true; npx prisma migrate deploy && npm run seed && npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: prospects-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: prospects-redis
+          property: connectionString
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_APP_URL
+        generateValue: true
+      - key: RENDER
+        value: "true"
+      # Note: ADMIN_EMAIL et ADMIN_PASSWORD doivent être définies manuellement dans le dashboard Render
+      # Allez dans Environment et ajoutez:
+      # - ADMIN_EMAIL=votre-email@exemple.com
+      # - ADMIN_PASSWORD=votre-mot-de-passe-securise
+
+  - type: keyvalue
+    name: prospects-redis
+    plan: starter
+    region: oregon
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: prospects-db
+    databaseName: prospects_v2
+    user: prospects_user
+    plan: basic-1gb
+    diskSizeGB: 10
+    region: oregon

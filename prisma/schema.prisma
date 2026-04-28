@@ -1,0 +1,167 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // Recommandé avec Prisma + Vercel + Postgres managé:
+  // - DATABASE_URL : URL "pooled" (pooler / PgBouncer) pour l'app
+  // - DIRECT_URL   : URL directe (sans pooler) pour les migrations Prisma
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  refreshToken  String?   @db.Text
+  role          UserRole  @default(USER)
+  theme         String?   // Préférence thème utilisateur
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model Need {
+  id              String         @id @default(cuid())
+  email           String
+  name            String?
+  phone           String?
+  problem         String         @db.Text
+  currentSituation String?       @db.Text
+  desiredSolution String?        @db.Text
+  budget          String?
+  deadline        String?
+  language        String?        @default("fr")
+  status          NeedStatus     @default(PENDING)
+  confidenceScore Float?         @default(0)
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  files           NeedFile[]
+  analysis        NeedAnalysis?
+
+  @@map("needs")
+}
+
+enum NeedStatus {
+  PENDING
+  PROCESSING
+  ANALYZED
+  REVIEW_REQUIRED
+  COMPLETED
+}
+
+model NeedFile {
+  id          String   @id @default(cuid())
+  needId      String
+  filename    String
+  originalName String
+  mimeType    String
+  size        Int
+  storagePath String
+  fileType    FileType
+  metadata    Json?    // OCR, transcription, etc.
+  createdAt   DateTime @default(now())
+
+  need        Need     @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  @@map("need_files")
+}
+
+enum FileType {
+  TEXT
+  AUDIO
+  VIDEO
+  IMAGE
+  HANDWRITING
+  SKETCH
+  PDF
+}
+
+model NeedAnalysis {
+  id              String   @id @default(cuid())
+  needId          String   @unique
+  summary         String   @db.Text
+  objectives      Json     // Array of objectives
+  proposal        Json     // Detailed proposal
+  complexity      Complexity
+  budgetRange     String?
+  estimatedTime   String?
+  risks           Json     // Array of risks
+  evidences       Json?    // Timecodes, file references
+  aiModel         String?
+  aiPrompt        String?  @db.Text
+  aiResponse      Json?
+  pdfPath         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  need            Need     @relation(fields: [needId], references: [id], onDelete: Cascade)
+
+  @@map("need_analyses")
+}
+
+enum Complexity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model AppSettings {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String   @db.Text
+  description String?
+  updatedAt   DateTime @updatedAt
+  updatedBy   String?
+
+  @@map("app_settings")
+}
+
+// Présentation entreprise et réalisations (contrôlable par l'admin)
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  imageUrl    String?
+  category    String?   // web, mobile, consulting, ia, etc.
+  clientName  String?
+  technologies String?  // Ex: "React, Node.js, PostgreSQL"
+  projectLink String?
+  demoVideo   String?  // URL ou chemin fichier téléversé (/uploads/portfolio/...)
+  githubRepo  String?  // URL du dépôt GitHub
+  sortOrder   Int      @default(0)
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("portfolio_items")
+}
+
+model Audit {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String
+  resource    String?
+  resourceId  String?
+  details     Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@map("audits")
+}
+

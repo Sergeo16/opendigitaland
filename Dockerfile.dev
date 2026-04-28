@@ -1,0 +1,38 @@
+# Dockerfile pour le développement
+FROM node:20-alpine
+
+# Install OpenSSL et autres dépendances pour Prisma
+# Installer aussi postgresql-client pour pg_isready
+RUN apk add --no-cache openssl openssl-dev libc6-compat postgresql-client
+
+WORKDIR /app
+
+# Copy Prisma schema first (needed for postinstall script)
+COPY prisma ./prisma
+
+# Install dependencies
+COPY package*.json ./
+# Configurer npm pour plus de résilience en cas de problèmes réseau temporaires
+RUN npm config set fetch-retries 5 && \
+    npm config set fetch-retry-mintimeout 20000 && \
+    npm config set fetch-retry-maxtimeout 120000 && \
+    npm config set fetch-timeout 300000
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Copy and make entrypoint executable
+COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+# Convertir les fins de ligne CRLF en LF (nécessaire sur Windows)
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
+
+# Generate Prisma Client
+RUN npx prisma generate
+
+# Expose port
+EXPOSE 3000
+
+# Start dev server
+CMD ["npm", "run", "dev:network"]
+
