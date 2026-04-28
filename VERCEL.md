@@ -119,6 +119,8 @@ Queues / Redis (optionnel):
 IA / email (optionnel):
 
 - `OPENAI_API_KEY` ou `ANTHROPIC_API_KEY`
+- `OPENAI_MODEL` (optionnel, défaut: `gpt-4o`)
+- `ANTHROPIC_MODEL` (optionnel, défaut: `claude-sonnet-4-20250514`)
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
 
 ### Valeurs recommandées pour Vercel “free”
@@ -139,6 +141,7 @@ Dans Vercel → Project → Settings → Build & Development Settings:
 Le script `vercel-build` exécute:
 
 - `prisma migrate deploy`
+- `npm run seed` (crée/met à jour l’utilisateur admin à partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 - `next build`
 
 ### Après le déploiement

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "dev:network": "next dev -H 0.0.0.0",
     "build": "next build",
-    "vercel-build": "prisma migrate deploy && next build",
+    "vercel-build": "prisma migrate deploy && npm run seed && next build",
     "start": "next start",
     "start:network": "next start -H 0.0.0.0",
     "lint": "next lint",
