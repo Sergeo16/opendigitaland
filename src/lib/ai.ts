@@ -335,7 +335,7 @@ export async function generateInlineSummary(input: {
     if (!content && hasAnthropic && anthropicClient) {
       try {
         const resp = await anthropicClient.messages.create({
-          model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514',
+          model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6',
           max_tokens: isImprovement ? 1500 : 1000, // Suffisant pour résumés complets sans coupure
           temperature: isImprovement ? temperature : 0.2,
           system: systemPrompt,
@@ -344,7 +344,7 @@ export async function generateInlineSummary(input: {
           ],
         });
         content = resp.content[0].type === 'text' ? resp.content[0].text : null;
-        aiModel = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514';
+        aiModel = process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6';
         
         // Si on a réussi avec Claude après une erreur OpenAI, logger l'info
         if (openaiError) {

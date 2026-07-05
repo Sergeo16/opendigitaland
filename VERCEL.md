@@ -120,7 +120,7 @@ IA / email (optionnel):
 
 - `OPENAI_API_KEY` ou `ANTHROPIC_API_KEY`
 - `OPENAI_MODEL` (optionnel, défaut: `gpt-4o`)
-- `ANTHROPIC_MODEL` (optionnel, défaut: `claude-sonnet-4-20250514`)
+- `ANTHROPIC_MODEL` (optionnel, défaut: `claude-sonnet-4-6`)
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
 
 ### Valeurs recommandées pour Vercel “free”

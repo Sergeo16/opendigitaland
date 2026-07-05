@@ -144,7 +144,7 @@ AI_TEMPERATURE=0.7
 
 # IA - Anthropic
 ANTHROPIC_API_KEY=sk-ant-votre-cle-api
-ANTHROPIC_MODEL=claude-sonnet-4-20250514
+ANTHROPIC_MODEL=claude-sonnet-4-6
 
 # Email SMTP
 SMTP_HOST=smtp.sendgrid.net
